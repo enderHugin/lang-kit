@@ -68,6 +68,49 @@ def used_keys(paths):
     return keys
 
 
+# trozos traducidos pegados entre si o con texto: t('a') + t('b'), t('a') + '.', 'Hay ' + t('n')...
+# Cada frase tiene que ser UNA clave (con {variables}): el orden de las palabras, la puntuacion y la
+# concordancia cambian de un idioma a otro, y un trozo suelto no se puede traducir bien.
+_CALL = r"""(?<![A-Za-z0-9_])(?:[A-Za-z_][A-Za-z0-9_]*\.)?(?:t|_t|tr)\(\s*['"][a-z0-9_.-]+['"][^()]*(?:\([^()]*\)[^()]*)*\)"""
+_STR = r"""(?:'[^'\n]*'|"[^"\n]*")"""
+_PLUS = r'\)*\s*\+\s*(?:[A-Za-z_]+\()?\(?\s*'        # admite esc(t(...)) + ... y + (t(...) if x else '')
+GLUE = [re.compile(_CALL + _PLUS + _CALL), re.compile(_CALL + _PLUS + '(' + _STR + ')'),
+        re.compile('(' + _STR + _PLUS + ')' + _CALL)]
+
+
+def glued(paths):
+    """[(lugar, trozo)] donde un texto traducido se pega a otro o a un texto fijo con letras o puntuacion
+    (los saltos de linea y espacios para maquetar no cuentan)."""
+    hits = []
+    for p in paths:
+        files = [p] if os.path.isfile(p) else [os.path.join(r, f) for r, ds, fs in os.walk(p) if '/.' not in r
+                                                 for f in fs if f.endswith(CODE_EXT)]
+        for f in files:
+            try:
+                with open(f, encoding='utf-8', errors='replace') as fh:
+                    lines = fh.read().splitlines()
+            except OSError:
+                continue
+            for n, line in enumerate(lines, 1):
+                if 'lk: ok' in line:               # marca para un caso revisado a mano (p.ej. un comando)
+                    continue
+                for i, rx in enumerate(GLUE):
+                    m = next((m for m in rx.finditer(line) if i == 0 or _wordy(re.search(_STR, m.group(1)).group(0))), None)
+                    if m:
+                        hits.append(('%s:%d' % (f, n), m.group(0)[:90]))
+                        break
+    return hits
+
+
+def _wordy(lit):
+    """¿Lleva el texto fijo palabras o puntuacion de frase? (las etiquetas HTML, los saltos y los espacios no)."""
+    body = lit[1:-1].replace('\\n', ' ').replace('\\t', ' ')
+    body = re.sub(r'<[^<>]*>', ' ', body)
+    body = re.sub(r'^[^<]*>', ' ', body) if '>' in body and ('<' not in body or body.index('>') < body.index('<')) else body
+    body = re.sub(r'<[^>]*$', ' ', body)
+    return bool(re.search(r'[A-Za-zÀ-ÿ]|[.,:;!?¿¡«»“”]', body))
+
+
 def check(dirs, source='es', code=(), require=(), strict=False, out=print):
     errs, warns = [], []
     src_keys, dynamic = {}, []
@@ -134,6 +177,9 @@ def check(dirs, source='es', code=(), require=(), strict=False, out=print):
         for k, p in sorted(src_keys.items()):
             if k not in used and not k.startswith('common.') and not any(k.startswith(x) for x in dynamic):
                 (errs if strict else warns).append('%s: "%s" no se usa en el código' % (p, k))
+        for where, frag in glued(code):
+            (errs if strict else warns).append('%s: trozos traducidos pegados (%s): usa una sola clave para la frase entera, '
+                                               'con {variables}' % (where, frag))
     for w in warns:
         out('aviso: ' + w)
     for e in errs:

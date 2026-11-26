@@ -165,6 +165,15 @@ class TestLk(Base):
         self.assertIn('"a.c" no se usa', out)
         self.assertNotIn('n.dyn_1" no se usa', out)
 
+    def test_glued_fragments(self):
+        src = os.path.join(self.d, 'g.py')
+        open(src, 'w', encoding='utf-8').write(
+            "a = t('x.a') + t('x.b')\nb = t('x.a') + '.'\nc = 'Hay ' + t('x.n', n=3)\n"
+            "ok1 = t('x.a') + '\\n\\n'\nok2 = '  ' + t('x.a')\nok3 = t('x.c', n=len(v)) + '\\n'\n"
+            "d = t('x.w', n=3) + (t('x.u') if dirty else '')\ne = esc(t('x.y', {os: o})) + '.</p>'\n")
+        hits = [h[0].rsplit(':', 1)[1] for h in lk.glued([src])]
+        self.assertEqual(hits, ['1', '2', '3', '7', '8'])
+
     def test_clean_passes(self):
         root = os.path.join(self.d, 'ok', 'lang')
         write(os.path.join(root, 'es.json'), {'a.b': '{n} cosa', 'p.l': {'one': '{n} cosa', 'other': '{n} cosas'}})

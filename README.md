@@ -46,6 +46,18 @@ Están en `lang/` dentro de cada programa, uno por idioma: `lang/es.json`, `lang
   - `name`: el nombre del idioma en ese idioma;
   - `dynamic`: prefijos de claves que se componen en el código (`"state."` para `t('state.' + s)`), para que `lk.py` no las dé por sobrantes.
 
+### Frases enteras, nunca trozos
+
+Una clave es **una frase o expresión completa, tal como se ve en pantalla**. No se traduce palabra a palabra ni se pegan trozos traducidos:
+
+- **Mal:** `t('status.words', n=n) + t('status.unsaved')`, `t('page.not_yet') + '.'` o `'Hay ' + t('files') + ' archivos'`. Cada idioma ordena las palabras, concuerda y puntúa a su manera, y un trozo suelto no tiene contexto para traducirse bien.
+- **Bien:** una clave con variables y plurales para toda la frase: `"status.words_unsaved": {"one": "{n} palabra · sin guardar", "other": "{n} palabras · sin guardar"}`.
+- **Las palabras sueltas son válidas solo cuando son la frase completa de ese sitio**: el rótulo de un botón o de un menú, o el título de una ventana.
+- **La misma palabra en sitios distintos lleva claves distintas**, aunque en español coincida. Por ejemplo, «Abrir» es `bar.open` (botón), `menu.open` (menú, «Abrir…») y `dlg.open` (título del diálogo). En catalán, el botón es «Obre» y el título podría ser otro.
+- **Los textos comunes** (`common.ok`, `common.cancel`…) son rótulos de botón y se usan solo como tales.
+
+`lk.py check --code` avisa de los trozos pegados: un `t()` junto a otro, o junto a un texto fijo con palabras o puntuación. Las etiquetas HTML, los saltos de línea y los espacios de maquetar no cuentan. Si un caso está revisado y es correcto (un comando, por ejemplo), se marca la línea con el comentario `lk: ok`.
+
 **Si falta un texto** en un idioma, sale en inglés; si tampoco está en inglés, en español, y si no existe en ninguno, sale la clave. Nunca se ve un hueco.
 
 **Qué idioma se usa**, de más a menos prioridad:
