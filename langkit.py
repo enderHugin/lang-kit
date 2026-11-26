@@ -33,7 +33,7 @@ import os
 import re
 import sys
 
-LANGKIT_VERSION = '1.0.0'
+LANGKIT_VERSION = '1.0.1'
 HERE = os.path.dirname(os.path.abspath(__file__))
 SETTINGS = 'lang.json'
 ENV = 'LANGKIT_LANG'
@@ -251,9 +251,10 @@ class Lang:
         self.chain = [x for x in dict.fromkeys(c + list(self.fallback) + [self.source]) if x in self._dicts]
 
     # ---- consulta ------------------------------------------------------------------------
-    def t(self, key, _default=None, **values):
+    def t(self, key, _default=None, /, **values):
         """El texto de `key` en el idioma elegido, con sus {variables} sustituidas.
-        Si es un plural ({"one": ..., "other": ...}) se elige con n= (o count=)."""
+        Si es un plural ({"one": ..., "other": ...}) se elige con n= (o count=). Las variables pueden
+        llamarse como quieras, tambien key: t('x', key='Ctrl+V')."""
         v, code = None, self.code
         for c in self.chain:
             if key in self._dicts[c]:
@@ -357,7 +358,7 @@ def get():
     return _current or init()
 
 
-def t(key, _default=None, **values):
+def t(key, _default=None, /, **values):
     return get().t(key, _default, **values)
 
 

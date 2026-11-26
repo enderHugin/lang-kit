@@ -147,6 +147,6 @@ py-installer instala `langkit.py` y la carpeta `lang/` junto a cada programa, as
 
 ## Versiones
 
-`langkit.LANGKIT_VERSION` y `VERSION` (ahora 1.0.0). La etiqueta `v1` avanza con cada arreglo compatible.
+`langkit.LANGKIT_VERSION` y `VERSION` (ahora 1.0.1). La etiqueta `v1` avanza con cada arreglo compatible.
 
 Licencia MIT.

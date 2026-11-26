@@ -84,6 +84,7 @@ class TestLang(Base):
         self.assertEqual(L.t('files', n=0), '0 archivos')
         self.assertEqual(L.t('files', count=5, n=5), '5 archivos')
         self.assertEqual(L.t('braces', x=1), 'Usa {llaves} y 1')
+        self.assertEqual(L.t('hi', name='x', key='k', _default='d'), 'Hola, x')        # 'key' no choca con el parametro
         self.assertEqual(L.t('braces'), 'Usa {llaves} y {x}')
         self.assertEqual(langkit.plural_form('fr', 0), 'one')
         self.assertEqual(langkit.plural_form('ru', 3), 'few')
