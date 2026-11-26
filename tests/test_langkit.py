@@ -48,7 +48,7 @@ class Base(unittest.TestCase):
 
 class TestLang(Base):
     def test_source_by_default(self):
-        L = langkit.Lang(os.path.join(self.d, 'app.py'))
+        L = langkit.Lang(os.path.join(self.d, 'app.py'), fallback=())
         self.assertEqual(L.code, 'es')
         self.assertEqual(L.t('menu.open'), 'Abrir…')
 
@@ -64,7 +64,8 @@ class TestLang(Base):
     def test_region_and_unknown(self):
         self.assertEqual(langkit.Lang(self.d, lang='ca-ES').code, 'ca')
         self.assertEqual(langkit.Lang(self.d, lang='en_US.UTF-8').code, 'en')
-        self.assertEqual(langkit.Lang(self.d, lang='ja').code, 'es')          # sin japonés: el original
+        self.assertEqual(langkit.Lang(self.d, lang='ja').code, 'en')          # sin japonés: el de reserva (inglés)
+        self.assertEqual(langkit.Lang(self.d, lang='ja', fallback=()).code, 'es')   # sin reserva: el original
 
     def test_fallback_chain(self):
         L = langkit.Lang(self.d, lang='ca')
@@ -91,7 +92,7 @@ class TestLang(Base):
         self.assertEqual(langkit.plural_form('pl', 5), 'many')
 
     def test_set_saves_and_notifies(self):
-        L = langkit.Lang(self.d)
+        L = langkit.Lang(self.d, lang='es')
         seen = []
         L.on_change(seen.append)
         self.assertEqual(L.set('ca-ES'), 'ca')
@@ -104,7 +105,7 @@ class TestLang(Base):
         self.assertEqual(json.load(open(os.path.join(self.d, 'lang.json'))), {'lang': 'en', 'otro': 1})
 
     def test_available_and_names(self):
-        L = langkit.Lang(self.d, dirs=[os.path.join(self.d, 'lang')])
+        L = langkit.Lang(self.d, dirs=[os.path.join(self.d, 'lang')], lang='es')
         codes = [c for c, n in L.available()]
         self.assertEqual(codes[0], 'es')
         self.assertIn(('ca', 'Català'), L.available())
@@ -127,7 +128,7 @@ class TestLang(Base):
 
     def test_broken_file_is_reported(self):
         open(os.path.join(self.d, 'lang', 'fr.json'), 'w').write('{roto')
-        L = langkit.Lang(self.d)
+        L = langkit.Lang(self.d, lang='es')
         self.assertTrue(any('fr.json' in e for e in L.errors))
         self.assertEqual(L.t('menu.open'), 'Abrir…')
 

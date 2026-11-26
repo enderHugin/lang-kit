@@ -53,7 +53,7 @@ Están en `lang/` dentro de cada programa, uno por idioma: `lang/es.json`, `lang
 1. la variable `LANGKIT_LANG`;
 2. `lang.json`;
 3. el idioma del sistema;
-4. el español.
+4. si el programa no tiene ese idioma, el inglés, y si tampoco, el español.
 
 `ca-ES` sirve para `ca`, y `pt` para `pt-BR`.
 
@@ -101,7 +101,7 @@ Al elegir otro idioma hay dos posibilidades:
   1. `?lang=ca` en la dirección;
   2. el que eligió el visitante antes, guardado en el navegador;
   3. el del navegador;
-  4. el original.
+  4. si la página no lo tiene, el inglés, y si tampoco, el original.
 - Desde JS: `LangKit.ready.then(L => L.t('files.count', {n: 3}))`, `LangKit.set('en')`. `LangKit.pick(['es','en','ca'])` dice cuál de esos idiomas prefiere el visitante.
 - Para no descargar nada (como en la página que genera py-installer), se definen los diccionarios en `window.LANGKIT_DICTS = {es: {...}, en: {...}}` antes de cargar el script.
 
@@ -147,6 +147,6 @@ py-installer instala `langkit.py` y la carpeta `lang/` junto a cada programa, as
 
 ## Versiones
 
-`langkit.LANGKIT_VERSION` y `VERSION` (ahora 1.0.1). La etiqueta `v1` avanza con cada arreglo compatible.
+`langkit.LANGKIT_VERSION` y `VERSION` (ahora 1.0.2). La etiqueta `v1` avanza con cada arreglo compatible.
 
 Licencia MIT.

@@ -28,7 +28,8 @@ ok(L.t('common.cancel') === 'Cancel·la', 'comunes');
 L = new LK.Lang(dicts, { lang: 'es' });
 ok(L.t('files', { n: 1 }) === '1 archivo' && L.t('files', { n: 0 }) === '0 archivos', 'plural');
 ok(L.t('b', { y: 1 }) === 'Usa {x} y 1' && L.t('b') === 'Usa {x} y {y}', 'llaves');
-ok(new LK.Lang(dicts, { lang: 'ja' }).code === 'es', 'idioma que no hay: original');
+ok(new LK.Lang(dicts, { lang: 'ja' }).code === 'en', 'idioma que no hay: inglés');
+ok(new LK.Lang(dicts, { lang: 'ja', fallback: [] }).code === 'es', 'sin reserva: original');
 ok(LK.match('pt', ['es', 'pt-BR']) === 'pt-BR' && LK.match('en-US', ['es', 'en']) === 'en', 'match');
 ok(LK.pluralForm('fr', 0) === 'one' && LK.pluralForm('ru', 3) === 'few', 'reglas de plural');
 const av = L.available().map(a => a[0]);
@@ -38,5 +39,6 @@ ok(L.set('en', false) === 'en' && seen === 'en' && L.t('hi', { name: 'A' }) === 
 nav(['ca-ES', 'es']);
 ok(LK.pick(['es', 'en', 'ca']) === 'ca', 'pick: el del navegador');
 nav(['de-DE']);
-ok(LK.pick(['es', 'en', 'ca'], 'es') === 'es', 'pick: sin el del navegador, el original');
+ok(LK.pick(['es', 'en', 'ca'], 'es') === 'en', 'pick: sin el del navegador, inglés');
+ok(LK.pick(['es', 'ca'], 'es') === 'es', 'pick: sin inglés, el original');
 console.log(`langkit.js: ${n} pruebas OK`);

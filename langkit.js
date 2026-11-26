@@ -9,14 +9,14 @@
   <script src="langkit.js" defer></script>
 
   Idioma: ?lang=xx en la dirección, el elegido antes en esta página (localStorage), el del navegador
-  y, si no hay ninguno de esos, el original. Si falta un texto sale en inglés y luego en el original.
+  y, si la página no lo tiene, inglés y luego el original. Si falta un texto sale en inglés y luego en el original.
 
   En JS: LangKit.ready.then(L => L.t('files.count', {n: 3}));  LangKit.set('ca');
   Sin descargar nada: window.LANGKIT_DICTS = {es: {...}, en: {...}} antes de cargar langkit.js.
 */
 (function (root) {
   'use strict';
-  var VERSION = '1.0.0';
+  var VERSION = '1.0.2';
   var NAMES = { es: 'Español', en: 'English', ca: 'Català', fr: 'Français', de: 'Deutsch', pt: 'Português',
     it: 'Italiano', eu: 'Euskara', gl: 'Galego', nl: 'Nederlands', pl: 'Polski', ru: 'Русский' };
   var STORE = 'langkit.lang';
@@ -79,7 +79,7 @@
     this.dicts = dicts; this.source = opts.source || 'es';
     this.fallback = opts.fallback || ['en'];
     this.listeners = []; this.missing = {};
-    var avail = Object.keys(dicts), cands = [opts.lang].concat(browserLangs(), [this.source]), got = null;
+    var avail = Object.keys(dicts), cands = [opts.lang].concat(browserLangs(), this.fallback, [this.source]), got = null;
     for (var i = 0; i < cands.length && !got; i++) got = cands[i] ? match(cands[i], avail) : null;
     this.code = got || avail[0] || this.source;
     this._chain();
@@ -168,7 +168,7 @@
     current: null,
     // elige, de una lista de idiomas, el que prefiere el visitante (para enlazar el instalador de su idioma)
     pick: function (avail, source) {
-      var c = browserLangs().concat([source || 'es']);
+      var c = browserLangs().concat(['en', source || 'es']);
       for (var i = 0; i < c.length; i++) { var g = match(c[i], avail); if (g) return g; }
       return avail[0];
     },
