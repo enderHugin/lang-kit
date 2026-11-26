@@ -34,7 +34,7 @@ import os
 import re
 import sys
 
-LANGKIT_VERSION = '1.0.2'
+LANGKIT_VERSION = '1.1.0'
 HERE = os.path.dirname(os.path.abspath(__file__))
 SETTINGS = 'lang.json'
 ENV = 'LANGKIT_LANG'
@@ -390,20 +390,16 @@ def _after_change(L, code, on_change, restart, ask):
         ask(L.t('common.language'), L.t('common.language_next_time'), False)
 
 
-def tk_menu(menu, lang=None, on_change=None, restart=None, label=None):
-    """Añade a un menú de tkinter el submenú «Idioma» con los idiomas disponibles.
-    on_change(código) -> True si el programa ya se ha rotulado solo con el idioma nuevo.
-    restart(): cerrar guardando y volver a abrir (langkit.restart_program() + root.destroy(), p.ej.)."""
+def _tk_fill(sub, L, on_change, restart):
+    """Rellena un tk.Menu con un idioma por linea (radiobuttons) y lo que pasa al elegir."""
     import tkinter as tk
     from tkinter import messagebox
-    L = lang or get()
-    sub = tk.Menu(menu, tearoff=0)
-    var = tk.StringVar(master=menu, value=L.code)
+    var = tk.StringVar(master=sub, value=L.code)
 
     def ask(title, text, yesno):
         if yesno:
-            return messagebox.askyesno(title, text, parent=menu.winfo_toplevel())
-        messagebox.showinfo(title, text, parent=menu.winfo_toplevel())
+            return messagebox.askyesno(title, text, parent=sub.winfo_toplevel())
+        messagebox.showinfo(title, text, parent=sub.winfo_toplevel())
         return False
 
     def pick(code):
@@ -415,9 +411,30 @@ def tk_menu(menu, lang=None, on_change=None, restart=None, label=None):
 
     for code, name in L.available():
         sub.add_radiobutton(label=name, value=code, variable=var, command=lambda c=code: pick(c))
-    menu.add_cascade(label=label or L.menu_label(), menu=sub)
     sub._langkit_var = var       # que la variable no se pierda
     return sub
+
+
+def tk_menu(menu, lang=None, on_change=None, restart=None, label=None):
+    """Añade a un menú de tkinter el submenú «Idioma» con los idiomas disponibles.
+    on_change(código) -> True si el programa ya se ha rotulado solo con el idioma nuevo.
+    restart(): cerrar guardando y volver a abrir (langkit.restart_program() + root.destroy(), p.ej.)."""
+    import tkinter as tk
+    L = lang or get()
+    sub = _tk_fill(tk.Menu(menu, tearoff=0), L, on_change, restart)
+    menu.add_cascade(label=label or L.menu_label(), menu=sub)
+    return sub
+
+
+def tk_button(parent, lang=None, on_change=None, restart=None, label=None, **kw):
+    """Para programas sin barra de menus: un boton «Idioma / Language» (ttk.Menubutton) que despliega
+    los idiomas. Lo demas, como tk_menu. Devuelve el boton (sin colocar: .pack() o .grid())."""
+    import tkinter as tk
+    from tkinter import ttk
+    L = lang or get()
+    b = ttk.Menubutton(parent, text=label or L.menu_label(), **kw)
+    b["menu"] = _tk_fill(tk.Menu(b, tearoff=0), L, on_change, restart)
+    return b
 
 
 def _qt():

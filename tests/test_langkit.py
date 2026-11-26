@@ -217,6 +217,24 @@ class TestMenus(Base):
         finally:
             root.destroy()
 
+    def test_tk_button(self):
+        try:
+            import tkinter as tk
+            root = tk.Tk()
+        except Exception as e:  # noqa: BLE001
+            self.skipTest('sin pantalla: %s' % e)
+        try:
+            L = langkit.Lang(self.d, lang='en')
+            got = []
+            b = langkit.tk_button(root, L, on_change=lambda c: got.append(c) or True)
+            self.assertEqual(b.cget('text'), 'Language')
+            m = root.nametowidget(b['menu'])
+            names = [m.entrycget(i, 'label') for i in range(m.index('end') + 1)]
+            m.invoke(names.index('Català'))
+            self.assertEqual((L.code, got), ('ca', ['ca']))
+        finally:
+            root.destroy()
+
     def test_qt_menu(self):
         try:
             os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')

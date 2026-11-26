@@ -92,6 +92,8 @@ langkit.tk_menu(menubar, restart=lambda: (guardar(), langkit.restart_program(), 
 langkit.qt_menu(self.menuBar(), restart=self.reiniciar, parent=self)
 ```
 
+En un programa sin barra de menús, `langkit.tk_button(barra, restart=...)` da un botón «Idioma / Language» (un `ttk.Menubutton`) que se coloca con `.pack()` o `.grid()`.
+
 Al elegir otro idioma hay dos posibilidades:
 
 - Si el programa se rotula de nuevo él solo, pasa `on_change=fn`, una función que vuelve a poner los textos y devuelve `True`.
@@ -159,6 +161,6 @@ py-installer instala `langkit.py` y la carpeta `lang/` junto a cada programa, as
 
 ## Versiones
 
-`langkit.LANGKIT_VERSION` y `VERSION` (ahora 1.0.2). La etiqueta `v1` avanza con cada arreglo compatible.
+`langkit.LANGKIT_VERSION` y `VERSION` (ahora 1.1.0). La etiqueta `v1` avanza con cada arreglo compatible.
 
 Licencia MIT.
