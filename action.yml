@@ -1,0 +1,41 @@
+# action.yml
+name: lang-kit check
+description: Comprueba los diccionarios de idiomas de un programa (claves, variables, plurales y su uso en el código).
+author: enderHugin
+branding:
+  icon: globe
+  color: green
+
+inputs:
+  dirs:
+    description: Carpetas con diccionarios, separadas por espacios
+    default: lang
+  code:
+    description: Archivos o carpetas de código donde se usan las claves (vacío para no mirarlo)
+    default: ''
+  require:
+    description: Idiomas obligatorios, separados por comas
+    default: es,en,ca
+  source:
+    description: Idioma original
+    default: es
+  strict:
+    description: '"true": las claves que sobran o no se usan también son errores'
+    default: 'false'
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        DIRS: ${{ inputs.dirs }}
+        CODE: ${{ inputs.code }}
+        REQ: ${{ inputs.require }}
+        SRC: ${{ inputs.source }}
+        STRICT: ${{ inputs.strict }}
+      run: |
+        PY=python3; command -v python3 >/dev/null || PY=python
+        args=(check $DIRS --source "$SRC" --require "$REQ")
+        [ -n "$CODE" ] && args+=(--code $CODE)
+        [ "$STRICT" = true ] && args+=(--strict)
+        "$PY" "$GITHUB_ACTION_PATH/lk.py" "${args[@]}"

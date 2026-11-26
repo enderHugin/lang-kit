@@ -1,0 +1,43 @@
+# test.yml
+# Pruebas de lang-kit en Windows, Linux y macOS: langkit.py (con sus menús de tkinter y Qt),
+# langkit.js (con node) y lk.py, que también revisa los diccionarios comunes.
+name: Probar lang-kit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install -q PySide6-Essentials
+      - name: Diccionarios comunes completos
+        run: python lk.py check lang --require es,en,ca --strict
+      - name: langkit.py y lk.py
+        if: runner.os != 'Linux'
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python tests/test_langkit.py
+      - name: langkit.py y lk.py (con pantalla virtual para tkinter)
+        if: runner.os == 'Linux'
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          sudo apt-get install -y -qq xvfb libegl1 libxkbcommon0 > /dev/null
+          xvfb-run -a python tests/test_langkit.py
+      - name: langkit.js
+        run: node tests/test_langkit_js.js
