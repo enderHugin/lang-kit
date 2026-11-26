@@ -198,7 +198,7 @@ class TestMenus(Base):
             bar = tk.Menu(root)
             got = []
             sub = langkit.tk_menu(bar, L, on_change=lambda c: got.append(c) or True)
-            self.assertEqual(bar.entrycget(0, 'label'), 'Idioma / Language')
+            self.assertEqual(bar.entrycget('end', 'label'), 'Idioma / Language')   # 'end': en Tk 8.6 el 0 es la linea de corte
             labels = [sub.entrycget(i, 'label') for i in range(sub.index('end') + 1)]
             self.assertEqual(labels[0], 'Español')
             sub.invoke(labels.index('Català'))
